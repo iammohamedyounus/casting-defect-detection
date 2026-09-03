@@ -3,98 +3,231 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Casting Defect Detector</title>
     <style>
+        :root {
+            --bg: #0f1115;
+            --card: #1a1d24;
+            --border: #2a2e38;
+            --text: #e8e9ec;
+            --muted: #8b8f9a;
+            --accent: #4f8cff;
+            --danger: #e5484d;
+            --success: #2fb872;
+        }
+        * { box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
-            max-width: 600px;
-            margin: 60px auto;
-            text-align: center;
-            color: #222;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
         }
         h1 {
-            font-size: 24px;
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: var(--muted);
+            margin-top: 0;
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
         }
         #upload-box {
-            border: 2px dashed #999;
+            border: 2px dashed var(--border);
             border-radius: 10px;
-            padding: 40px;
-            margin-top: 30px;
+            padding: 36px;
+            text-align: center;
             cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
         #upload-box:hover {
-            border-color: #555;
+            border-color: var(--accent);
+            background: rgba(79, 140, 255, 0.05);
         }
-        #preview {
-            max-width: 250px;
+        #upload-box p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .images-row {
+            display: flex;
+            gap: 16px;
             margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .image-col {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+        .image-col img {
+            width: 100%;
             border-radius: 8px;
-            display: none;
+            display: block;
+        }
+        .image-col span {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--muted);
         }
         #result {
-            margin-top: 25px;
-            font-size: 20px;
-            font-weight: bold;
+            margin-top: 24px;
+            text-align: center;
         }
-        .defective {
-            color: #c0392b;
-        }
-        .ok {
-            color: #27ae60;
-        }
-        #confidence {
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
             font-size: 15px;
-            font-weight: normal;
-            color: #555;
+            letter-spacing: 0.3px;
+        }
+        .badge.defective {
+            background: rgba(229, 72, 77, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(229, 72, 77, 0.3);
+        }
+        .badge.ok {
+            background: rgba(47, 184, 114, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(47, 184, 114, 0.3);
+        }
+        #confidence-bar-wrap {
+            margin-top: 14px;
+            background: var(--border);
+            border-radius: 6px;
+            height: 8px;
+            overflow: hidden;
+        }
+        #confidence-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        #confidence-label {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error-text {
+            color: var(--danger);
+            font-size: 14px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: var(--muted);
         }
     </style>
 </head>
 <body>
-    <h1>Casting Defect Detector</h1>
-    <p>Upload an image of a casting part to check if it's defective.</p>
+    <div class="container">
+        <h1>Casting Defect Detector</h1>
+        <p class="subtitle">Upload an image of a casting part to check for defects, with an explainability heatmap.</p>
 
-    <div id="upload-box" onclick="document.getElementById('file-input').click()">
-        <p>Click here to choose an image</p>
-        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+        <div class="card">
+            <div id="upload-box" onclick="document.getElementById('file-input').click()">
+                <p>Click to choose an image (JPEG or PNG)</p>
+                <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+            </div>
+
+            <div class="images-row" id="images-row" style="display:none">
+                <div class="image-col">
+                    <img id="preview" alt="Uploaded image">
+                    <span>Original</span>
+                </div>
+                <div class="image-col" id="heatmap-col" style="display:none">
+                    <img id="heatmap" alt="Grad-CAM heatmap">
+                    <span>Grad-CAM: what the model focused on</span>
+                </div>
+            </div>
+
+            <div id="result"></div>
+        </div>
+
+        <footer>Model: ResNet18 (transfer learning) · Optimized inference via ONNX Runtime</footer>
     </div>
-
-    <img id="preview" alt="Preview of uploaded image">
-    <div id="result"></div>
 
     <script>
         async function handleFile(file) {
             if (!file) return;
 
-            // Show a preview of the uploaded image
             const preview = document.getElementById('preview');
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = 'block';
-
+            const imagesRow = document.getElementById('images-row');
+            const heatmapCol = document.getElementById('heatmap-col');
             const resultDiv = document.getElementById('result');
-            resultDiv.innerText = "Analyzing...";
-            resultDiv.className = "";
 
-            // Send the image to our FastAPI /predict endpoint
+            preview.src = URL.createObjectURL(file);
+            imagesRow.style.display = 'flex';
+            heatmapCol.style.display = 'none';
+
+            resultDiv.innerHTML = `<span class="spinner"></span> Analyzing...`;
+
             const formData = new FormData();
             formData.append("file", file);
 
             try {
-                const response = await fetch("/predict", {
+                const response = await fetch("/predict-with-heatmap", {
                     method: "POST",
                     body: formData
                 });
-                const data = await response.json();
 
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    resultDiv.innerHTML = `<span class="error-text">${errorData.detail || "Something went wrong."}</span>`;
+                    return;
+                }
+
+                const data = await response.json();
                 const isDefective = data.prediction === "def_front";
                 const label = isDefective ? "DEFECTIVE" : "OK";
                 const confidencePct = (data.confidence * 100).toFixed(1);
 
+                // Show the heatmap
+                document.getElementById('heatmap').src = `data:image/png;base64,${data.heatmap_image_base64}`;
+                heatmapCol.style.display = 'block';
+
                 resultDiv.innerHTML = `
-                    <span class="${isDefective ? 'defective' : 'ok'}">${label}</span>
-                    <div id="confidence">Confidence: ${confidencePct}%</div>
+                    <span class="badge ${isDefective ? 'defective' : 'ok'}">${label}</span>
+                    <div id="confidence-bar-wrap"><div id="confidence-bar"></div></div>
+                    <div id="confidence-label">Confidence: ${confidencePct}%</div>
                 `;
+                // Animate the confidence bar after inserting it into the DOM
+                requestAnimationFrame(() => {
+                    document.getElementById('confidence-bar').style.width = confidencePct + '%';
+                });
+
             } catch (err) {
-                resultDiv.innerText = "Error: could not reach the prediction server.";
+                resultDiv.innerHTML = `<span class="error-text">Could not reach the prediction server. Is it running?</span>`;
             }
         }
     </script>
