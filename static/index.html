@@ -1,0 +1,102 @@
+<!-- static/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Casting Defect Detector</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 60px auto;
+            text-align: center;
+            color: #222;
+        }
+        h1 {
+            font-size: 24px;
+        }
+        #upload-box {
+            border: 2px dashed #999;
+            border-radius: 10px;
+            padding: 40px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+        #upload-box:hover {
+            border-color: #555;
+        }
+        #preview {
+            max-width: 250px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        #result {
+            margin-top: 25px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .defective {
+            color: #c0392b;
+        }
+        .ok {
+            color: #27ae60;
+        }
+        #confidence {
+            font-size: 15px;
+            font-weight: normal;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Casting Defect Detector</h1>
+    <p>Upload an image of a casting part to check if it's defective.</p>
+
+    <div id="upload-box" onclick="document.getElementById('file-input').click()">
+        <p>Click here to choose an image</p>
+        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+    </div>
+
+    <img id="preview" alt="Preview of uploaded image">
+    <div id="result"></div>
+
+    <script>
+        async function handleFile(file) {
+            if (!file) return;
+
+            // Show a preview of the uploaded image
+            const preview = document.getElementById('preview');
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerText = "Analyzing...";
+            resultDiv.className = "";
+
+            // Send the image to our FastAPI /predict endpoint
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+
+                const isDefective = data.prediction === "def_front";
+                const label = isDefective ? "DEFECTIVE" : "OK";
+                const confidencePct = (data.confidence * 100).toFixed(1);
+
+                resultDiv.innerHTML = `
+                    <span class="${isDefective ? 'defective' : 'ok'}">${label}</span>
+                    <div id="confidence">Confidence: ${confidencePct}%</div>
+                `;
+            } catch (err) {
+                resultDiv.innerText = "Error: could not reach the prediction server.";
+            }
+        }
+    </script>
+</body>
+</html>

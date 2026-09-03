@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+casting_data/
+casting_512x512/
+*.pth
+*.onnx
+*.onnx.data
+output/
