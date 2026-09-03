@@ -76,3 +76,6 @@ Building this project took me from having zero deployment experience to understa
 - Deploy on an edge device (e.g. Raspberry Pi / Jetson Nano) to test real-world inference constraints
 - Add Grad-CAM visualization to show *which* part of the image drove each prediction
 - Expand to multi-class defect types instead of binary classification
+
+![Defective prediction with Grad-CAM heatmap](demo_screenshot.png)
+![OK prediction with Grad-CAM heatmap](demo_screenshot1.png)
