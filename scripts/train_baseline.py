@@ -4,6 +4,7 @@
 # ============================================================
 # STEP 1: Imports
 # ============================================================
+import os
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -135,5 +136,6 @@ if __name__ == "__main__":
     # ============================================================
     # STEP 7: Save the model
     # ============================================================
-    torch.save(model.state_dict(), "baseline_cnn.pth")
-    print("Model saved to baseline_cnn.pth")
+    os.makedirs("models", exist_ok=True)
+    torch.save(model.state_dict(), "models/baseline_cnn.pth")
+    print("Model saved to models/baseline_cnn.pth")
