@@ -1,6 +1,6 @@
 # train_transfer_learning.py
 # Transfer Learning with ResNet18 for Casting Defect Detection — Local CPU version
-
+import os
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -115,5 +115,6 @@ if __name__ == "__main__":
     # ============================================================
     # Save the model
     # ============================================================
-    torch.save(model.state_dict(), "resnet18_transfer.pth")
-    print("Model saved to resnet18_transfer.pth")
+    os.makedirs("models", exist_ok=True)
+    torch.save(model.state_dict(), "models/resnet18_transfer.pth")
+    print("Model saved to models/resnet18_transfer.pth")
