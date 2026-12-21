@@ -61,11 +61,25 @@ Manufacturing and automotive production lines rely heavily on visual quality ins
    ```
    pip install -r requirements.txt
    ```
-2. Start the server:
+2. Download the [dataset](https://www.kaggle.com/datasets/ravirajsinh45/real-life-industrial-dataset-of-casting-product) and unzip it so that these folders exist in the project root:
+   ```
+   casting_data/casting_data/train
+   casting_data/casting_data/test
+   ```
+3. Train the model (saved to `models/`):
+   ```
+   python scripts/train_transfer_learning.py
+   ```
+4. Start the server:
    ```
    uvicorn app:app --reload
    ```
-3. Open `http://127.0.0.1:8000` in your browser and upload a casting image to get a live prediction.
+5. Open `http://127.0.0.1:8000` and upload a casting image to get a prediction and heatmap.
+
+## Future improvements
+
+- Deploy on an edge device (e.g. Raspberry Pi / Jetson Nano) to test real-world inference constraints
+- Expand to multi-class defect types instead of binary classification
 
 ## What I learned
 
@@ -74,7 +88,6 @@ Building this project took me from having zero deployment experience to understa
 ## Future improvements
 
 - Deploy on an edge device (e.g. Raspberry Pi / Jetson Nano) to test real-world inference constraints
-- Add Grad-CAM visualization to show *which* part of the image drove each prediction
 - Expand to multi-class defect types instead of binary classification
 
 ![Defective prediction with Grad-CAM heatmap](demo_screenshot.png)
