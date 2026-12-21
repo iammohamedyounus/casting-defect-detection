@@ -16,13 +16,13 @@ NUM_RUNS = 100  # run predictions 100 times and average, for a stable measuremen
 # ============================================================
 pytorch_model = models.resnet18(weights=None)
 pytorch_model.fc = nn.Linear(pytorch_model.fc.in_features, 2)
-pytorch_model.load_state_dict(torch.load("resnet18_transfer.pth", map_location=device))
+pytorch_model.load_state_dict(torch.load("models/resnet18_transfer.pth", map_location=device))
 pytorch_model.eval()
 
 # ============================================================
 # Load ONNX model
 # ============================================================
-onnx_session = ort.InferenceSession("resnet18_defect.onnx")
+onnx_session = ort.InferenceSession("models/resnet18_defect.onnx")
 
 # ============================================================
 # Create one identical sample input for both (fair comparison)
