@@ -39,7 +39,7 @@ class_names = test_dataset.classes  # ['def_front', 'ok_front']
 # ============================================================
 model = models.resnet18(weights=None)  # we don't need pretrained weights again — loading our own
 model.fc = nn.Linear(model.fc.in_features, 2)
-model.load_state_dict(torch.load("resnet18_transfer.pth", map_location=device))
+model.load_state_dict(torch.load("models/resnet18_transfer.pth", map_location=device))
 model = model.to(device)
 model.eval()
 
