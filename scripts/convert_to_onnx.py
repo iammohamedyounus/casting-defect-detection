@@ -12,7 +12,7 @@ device = torch.device("cpu")
 # ============================================================
 model = models.resnet18(weights=None)
 model.fc = nn.Linear(model.fc.in_features, 2)
-model.load_state_dict(torch.load("resnet18_transfer.pth", map_location=device))
+model.load_state_dict(torch.load("models/resnet18_transfer.pth", map_location=device))
 model.eval()
 
 # ============================================================
@@ -28,11 +28,11 @@ dummy_input = torch.randn(1, 3, 128, 128)
 torch.onnx.export(
     model,
     dummy_input,
-    "resnet18_defect.onnx",
+    "models/resnet18_defect.onnx",
     input_names=["input"],
     output_names=["output"],
     dynamic_axes={"input": {0: "batch_size"}, "output": {0: "batch_size"}},  # allows variable batch sizes later
     opset_version=17,
 )
 
-print("Model successfully exported to resnet18_defect.onnx")
+print("Model successfully exported to models/resnet18_defect.onnx")
